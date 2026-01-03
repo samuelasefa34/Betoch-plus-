@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Betoch Plus - Ethiopian Real Estate</title>
+    
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .hide-scrollbar::-webkit-scrollbar { display: none; }
+        .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useMemo, useEffect } = React;
+
+        // --- MOCK DATA ---
+        const MOCK_PROPERTIES = [
+            {
+                id: 1,
+                title: "Luxury Apartment in Bole",
+                price: 15000000,
+                type: "sale",
+                location: "Bole, Addis Ababa",
+                beds: 3,
+                baths: 2,
+                area: 145,
+                image: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&q=80&w=1000",
+                description: "Modern 3-bedroom apartment located in the heart of Bole near Friendship Park. Features imported finishing, backup generator, and 24/7 security.",
+                amenities: ["Generator", "Security", "Parking", "Elevator"]
+            },
+            {
+                id: 2,
+                title: "Cozy Villa in Old Airport",
+                price: 85000,
+                type: "rent",
+                location: "Old Airport, Addis Ababa",
+                beds: 4,
+                baths: 3,
+                area: 250,
+                image: "https://images.unsplash.com/photo-1600596542815-e328905fa363?auto=format&fit=crop&q=80&w=1000",
+                description: "A classic villa with a large garden. Perfect for diplomats or large families. Quiet neighborhood.",
+                amenities: ["Garden", "Servant Quarter", "Water Tank", "Fireplace"]
+            },
+            {
+                id: 3,
+                title: "Studio at CMC",
+                price: 4500000,
+                type: "sale",
+                location: "CMC, Addis Ababa",
+                beds: 1,
+                baths: 1,
+                area: 60,
+                image: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=1000",
+                description: "Affordable starter home in the fast-growing CMC area. Close to the light rail station.",
+                amenities: ["Light Rail Access", "Parking", "Gated Community"]
+            },
+            {
+                id: 4,
+                title: "Furnished Penthouse Kazanchis",
+                price: 120000,
+                type: "rent",
+                location: "Kazanchis, Addis Ababa",
+                beds: 2,
+                baths: 2,
+                area: 120,
+                image: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&q=80&w=1000",
+                description: "High-end furnished penthouse with panoramic views of the ECA. Includes housekeeping.",
+                amenities: ["Gym", "WiFi", "Housekeeping", "Balcony"]
+            },
+            {
+                id: 5,
+                title: "Family Home in Sar Bet",
+                price: 25000000,
+                type: "sale",
+                location: "Sar Bet, Addis Ababa",
+                beds: 5,
+                baths: 4,
+                area: 300,
+                image: "https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&q=80&w=1000",
+                description: "Spacious G+2 house near Karl Square. Excellent condition with modern kitchen fittings.",
+                amenities: ["Modern Kitchen", "Garage", "Terrace", "Study Room"]
+            },
+            {
+                id: 6,
+                title: "Modern Condo in Summit",
+                price: 35000,
+                type: "rent",
+                location: "Summit, Addis Ababa",
+                beds: 2,
+                baths: 1,
+                area: 90,
+                image: "https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&q=80&w=1000",
+                description: "Clean and bright condominium on the 2nd floor. Water and electricity are stable.",
+                amenities: ["Community Garden", "Shops Nearby", "Security"]
+            },
+            {
+                id: 7,
+                title: "Commercial Space in Piassa",
+                price: 60000,
+                type: "rent",
+                location: "Piassa, Addis Ababa",
+                beds: 0,
+                baths: 1,
+                area: 85,
+                image: "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=1000",
+                description: "Prime office location in the historic center of Piassa. Ideal for consultancy firms.",
+                amenities: ["Main Road Access", "Internet Ready"]
+            },
+            {
+                id: 8,
+                title: "Luxury Villa at Bisrate Gabriel",
+                price: 45000000,
+                type: "sale",
+                location: "Bisrate Gabriel, Addis Ababa",
+                beds: 6,
+                baths: 5,
+                area: 500,
+                image: "https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&q=80&w=1000",
+                description: "Ultra-luxury mansion with swimming pool and sauna. The pinnacle of Addis living.",
+                amenities: ["Pool", "Sauna", "Smart Home", "Cinema Room"]
+            },
+            {
+                id: 9,
+                title: "Apartment in Ayat",
+                price: 7500000,
+                type: "sale",
+                location: "Ayat, Addis Ababa",
+                beds: 3,
+                baths: 2,
+                area: 130,
+                image: "https://images.unsplash.com/photo-1460317442991-0ec209397118?auto=format&fit=crop&q=80&w=1000",
+                description: "Brand new apartment in a quiet residential zone. Great finish quality.",
+                amenities: ["Balcony", "Parking", "Water Pump"]
+            },
+            {
+                id: 10,
+                title: "Guesthouse in Lebu",
+                price: 25000,
+                type: "rent",
+                location: "Lebu, Addis Ababa",
+                beds: 1,
+                baths: 1,
+                area: 50,
+                image: "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?auto=format&fit=crop&q=80&w=1000",
+                description: "Fully furnished small unit suitable for expats or short stays.",
+                amenities: ["Furnished", "Bills Included"]
+            }
+        ];
+
+        // --- ICONS (SVG Components) ---
+        const IconMap = { 
+            bed: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 4v16"/><path d="M2 8h18a2 2 0 0 1 2 2v10"/><path d="M2 17h20"/><path d="M6 8v9"/></svg>,
+            bath: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6 6.5 3.5a1.5 1.5 0 0 0-1-1.5C3.5 2 3 2.5 3 3c0 2 2.5 5 4 5"/><path d="M7 6H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3"/><path d="M10 16v-3a2 2 0 1 0-4 0v3"/></svg>,
+            mapPin: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>,
+            search: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>,
+            home: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>,
+            phone: () => <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>,
+            close: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>,
+            filter: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        };
+
+        // --- COMPONENTS ---
+
+        const formatPrice = (price, type) => {
+            const formatter = new Intl.NumberFormat('en-ET', { style: 'currency', currency: 'ETB', maximumFractionDigits: 0 });
+            return `${formatter.format(price)}${type === 'rent' ? '/mo' : ''}`;
+        };
+
+        const PropertyCard = ({ property, onClick }) => (
+            <div 
+                onClick={() => onClick(property)}
+                class="bg-white rounded-xl shadow-sm hover:shadow-md transition-shadow cursor-pointer overflow-hidden border border-gray-100 flex flex-col h-full"
+            >
+                <div class="relative h-48 bg-gray-200">
+                    <img src={property.image} alt={property.title} class="w-full h-full object-cover" />
+                    <span class={`absolute top-3 left-3 px-3 py-1 rounded-full text-xs font-bold uppercase ${property.type === 'rent' ? 'bg-blue-600 text-white' : 'bg-green-600 text-white'}`}>
+                        {property.type}
+                    </span>
+                    <div class="absolute bottom-3 right-3 bg-white/90 backdrop-blur-sm px-2 py-1 rounded text-sm font-bold text-gray-900">
+                        {formatPrice(property.price, property.type)}
+                    </div>
+                </div>
+                <div class="p-4 flex flex-col flex-grow">
+                    <h3 class="font-semibold text-lg text-gray-900 mb-1 line-clamp-1">{property.title}</h3>
+                    <div class="flex items-center text-gray-500 text-sm mb-4">
+                        <IconMap.mapPin />
+                        <span class="ml-1">{property.location}</span>
+                    </div>
+                    <div class="mt-auto flex items-center justify-between border-t border-gray-100 pt-3 text-sm text-gray-600">
+                        <div class="flex items-center gap-1"><IconMap.bed /> {property.beds} Beds</div>
+                        <div class="flex items-center gap-1"><IconMap.bath /> {property.baths} Baths</div>
+                        <div>{property.area}m²</div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const PropertyModal = ({ property, onClose }) => {
+            if (!property) return null;
+
+            return (
+                <div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+                    <div class="bg-white w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl shadow-2xl relative animate-slide-up">
+                        <button onClick={onClose} class="absolute top-4 right-4 bg-white/80 p-2 rounded-full hover:bg-gray-100 z-10">
+                            <IconMap.close />
+                        </button>
+                        
+                        <div class="h-64 sm:h-80 bg-gray-200 w-full relative">
+                            <img src={property.image} class="w-full h-full object-cover" alt={property.title} />
+                        </div>
+
+                        <div class="p-6">
+                            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-6">
+                                <div>
+                                    <span class={`inline-block px-3 py-1 mb-2 rounded-full text-xs font-bold uppercase ${property.type === 'rent' ? 'bg-blue-100 text-blue-800' : 'bg-green-100 text-green-800'}`}>
+                                        For {property.type}
+                                    </span>
+                                    <h2 class="text-2xl font-bold text-gray-900">{property.title}</h2>
+                                    <div class="flex items-center text-gray-500 mt-1">
+                                        <IconMap.mapPin />
+                                        <span class="ml-1">{property.location}</span>
+                                    </div>
+                                </div>
+                                <div class="text-left sm:text-right">
+                                    <div class="text-2xl font-bold text-blue-600">{formatPrice(property.price, property.type)}</div>
+                                    <div class="text-sm text-gray-500">{property.area} Square Meters</div>
+                                </div>
+                            </div>
+
+                            <div class="flex gap-6 border-y border-gray-100 py-4 mb-6">
+                                <div class="text-center">
+                                    <span class="block font-bold text-gray-900 text-lg">{property.beds}</span>
+                                    <span class="text-xs text-gray-500 uppercase">Bedrooms</span>
+                                </div>
+                                <div class="text-center">
+                                    <span class="block font-bold text-gray-900 text-lg">{property.baths}</span>
+                                    <span class="text-xs text-gray-500 uppercase">Bathrooms</span>
+                                </div>
+                                <div class="text-center">
+                                    <span class="block font-bold text-gray-900 text-lg">{property.area}</span>
+                                    <span class="text-xs text-gray-500 uppercase">Sq M</span>
+                                </div>
+                            </div>
+
+                            <div class="mb-6">
+                                <h3 class="font-bold text-gray-900 mb-2">Description</h3>
+                                <p class="text-gray-600 leading-relaxed">{property.description}</p>
+                            </div>
+
+                            <div class="mb-8">
+                                <h3 class="font-bold text-gray-900 mb-3">Amenities</h3>
+                                <div class="flex flex-wrap gap-2">
+                                    {property.amenities.map(item => (
+                                        <span key={item} class="px-3 py-1 bg-gray-100 text-gray-700 rounded-lg text-sm">
+                                            {item}
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <button class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl flex items-center justify-center gap-2 shadow-lg hover:shadow-xl transition-all">
+                                <IconMap.phone /> Call Agent
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [selectedProp, setSelectedProp] = useState(null);
+            const [filters, setFilters] = useState({
+                type: 'all', // all, rent, sale
+                search: '',
+                minPrice: 0,
+                maxPrice: 50000000
+            });
+            const [isMobileFilterOpen, setMobileFilterOpen] = useState(false);
+
+            // Filter Logic
+            const filteredProperties = useMemo(() => {
+                return MOCK_PROPERTIES.filter(p => {
+                    const matchesType = filters.type === 'all' || p.type === filters.type;
+                    const matchesSearch = p.location.toLowerCase().includes(filters.search.toLowerCase()) || 
+                                          p.title.toLowerCase().includes(filters.search.toLowerCase());
+                    const matchesPrice = p.price >= filters.minPrice && p.price <= filters.maxPrice;
+                    
+                    return matchesType && matchesSearch && matchesPrice;
+                });
+            }, [filters]);
+
+            return (
+                <div class="min-h-screen pb-20 md:pb-0">
+                    
+                    {/* --- DESKTOP NAVIGATION --- */}
+                    <nav class="sticky top-0 z-40 bg-white border-b border-gray-200 px-6 py-4 flex items-center justify-between shadow-sm">
+                        <div class="flex items-center gap-2">
+                            <div class="bg-blue-600 text-white p-2 rounded-lg">
+                                <IconMap.home />
+                            </div>
+                            <span class="text-xl font-bold tracking-tight text-blue-900">Betoch<span class="text-blue-600">Plus</span></span>
+                        </div>
+                        <div class="hidden md:flex gap-8 text-sm font-medium text-gray-600">
+                            <a href="#" class="text-blue-600">Buy</a>
+                            <a href="#" class="hover:text-blue-600 transition-colors">Rent</a>
+                            <a href="#" class="hover:text-blue-600 transition-colors">Agents</a>
+                            <a href="#" class="hover:text-blue-600 transition-colors">New Projects</a>
+                        </div>
+                        <div class="hidden md:block">
+                            <button class="bg-gray-900 text-white px-5 py-2 rounded-lg text-sm font-semibold hover:bg-gray-800">Sign In</button>
+                        </div>
+                    </nav>
+
+                    {/* --- HERO SECTION --- */}
+                    <div class="bg-blue-900 py-12 px-6 sm:px-12 text-center relative overflow-hidden">
+                        <div class="absolute inset-0 opacity-20 bg-[url('https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=2000')] bg-cover bg-center"></div>
+                        <div class="relative z-10 max-w-3xl mx-auto">
+                            <h1 class="text-3xl md:text-5xl font-bold text-white mb-4">Find Your Dream Home in Ethiopia</h1>
+                            <p class="text-blue-100 mb-8 text-lg">Browse hundreds of properties in Addis Ababa and beyond.</p>
+                            
+                            {/* Search Bar */}
+                            <div class="bg-white p-2 rounded-2xl shadow-xl flex flex-col md:flex-row gap-2 max-w-2xl mx-auto">
+                                <div class="relative flex-grow">
+                                    <div class="absolute left-3 top-3 text-gray-400"><IconMap.search /></div>
+                                    <input 
+                                        type="text" 
+                                        placeholder="City, Neighborhood (e.g. Bole)..." 
+                                        class="w-full pl-10 pr-4 py-3 bg-gray-50 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                        value={filters.search}
+                                        onChange={(e) => setFilters({...filters, search: e.target.value})}
+                                    />
+                                </div>
+                                <button class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-3 rounded-xl font-semibold transition-colors">
+                                    Search
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="max-w-7xl mx-auto px-4 py-8 flex gap-8">
+                        
+                        {/* --- SIDEBAR FILTERS (Desktop) --- */}
+                        <aside class="hidden md:block w-64 flex-shrink-0 space-y-8">
+                            <div>
+                                <h3 class="font-bold text-gray-900 mb-4 flex items-center gap-2">
+                                    <IconMap.filter /> Filters
+                                </h3>
+                                
+                                <div class="mb-6">
+                                    <label class="text-sm font-semibold text-gray-700 mb-2 block">Property Status</label>
+                                    <div class="space-y-2">
+                                        {['all', 'sale', 'rent'].map(type => (
+                                            <label key={type} class="flex items-center gap-2 cursor-pointer">
+                                                <input 
+                                                    type="radio" 
+                                                    name="type" 
+                                                    checked={filters.type === type}
+                                                    onChange={() => setFilters({...filters, type})}
+                                                    class="text-blue-600 focus:ring-blue-500"
+                                                />
+                                                <span class="capitalize text-gray-600">{type === 'all' ? 'All Properties' : `For ${type}`}</span>
+                                            </label>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <label class="text-sm font-semibold text-gray-700 mb-2 block">Max Price (ETB)</label>
+                                    <input 
+                                        type="range" 
+                                        min="0" 
+                                        max="50000000" 
+                                        step="100000"
+                                        value={filters.maxPrice}
+                                        onChange={(e) => setFilters({...filters, maxPrice: Number(e.target.value)})}
+                                        class="w-full accent-blue-600"
+                                    />
+                                    <div class="text-sm text-gray-500 mt-1">
+                                        Up to {new Intl.NumberFormat('en-ET', { notation: "compact" }).format(filters.maxPrice)} ETB
+                                    </div>
+                                </div>
+                            </div>
+                        </aside>
+
+                        {/* --- MOBILE FILTER TOGGLE --- */}
+                        <div class="md:hidden w-full mb-4 flex justify-between items-center">
+                            <span class="font-bold text-gray-800">{filteredProperties.length} Properties</span>
+                            <button 
+                                onClick={() => setMobileFilterOpen(!isMobileFilterOpen)}
+                                class="flex items-center gap-2 bg-white border border-gray-300 px-4 py-2 rounded-lg text-sm font-medium shadow-sm"
+                            >
+                                <IconMap.filter /> Filter
+                            </button>
+                        </div>
+                        
+                        {/* Mobile Filter Drawer (Simple implementation) */}
+                        {isMobileFilterOpen && (
+                            <div class="md:hidden fixed inset-0 z-50 bg-white p-6 animate-fade-in">
+                                <div class="flex justify-between items-center mb-6">
+                                    <h2 class="text-xl font-bold">Filters</h2>
+                                    <button onClick={() => setMobileFilterOpen(false)}><IconMap.close /></button>
+                                </div>
+                                <div class="space-y-6">
+                                    <div>
+                                        <label class="block font-semibold mb-2">Status</label>
+                                        <div class="flex gap-2 p-1 bg-gray-100 rounded-lg">
+                                            {['all', 'sale', 'rent'].map(type => (
+                                                <button 
+                                                    key={type}
+                                                    onClick={() => setFilters({...filters, type})}
+                                                    class={`flex-1 py-2 rounded-md text-sm capitalize font-medium ${filters.type === type ? 'bg-white shadow text-blue-600' : 'text-gray-500'}`}
+                                                >
+                                                    {type}
+                                                </button>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block font-semibold mb-2">Max Price: {new Intl.NumberFormat('en-ET', { notation: "compact" }).format(filters.maxPrice)} ETB</label>
+                                        <input 
+                                            type="range" 
+                                            min="0" 
+                                            max="50000000" 
+                                            step="100000"
+                                            value={filters.maxPrice}
+                                            onChange={(e) => setFilters({...filters, maxPrice: Number(e.target.value)})}
+                                            class="w-full accent-blue-600 h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                                        />
+                                    </div>
+                                    <button 
+                                        onClick={() => setMobileFilterOpen(false)}
+                                        class="w-full bg-blue-600 text-white font-bold py-3 rounded-xl mt-8"
+                                    >
+                                        Show Results
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+
+                        {/* --- PROPERTY GRID --- */}
+                        <main class="flex-grow">
+                            {filteredProperties.length > 0 ? (
+                                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    {filteredProperties.map(prop => (
+                                        <PropertyCard 
+                                            key={prop.id} 
+                                            property={prop} 
+                                            onClick={setSelectedProp} 
+                                        />
+                                    ))}
+                                </div>
+                            ) : (
+                                <div class="text-center py-20 bg-white rounded-xl border border-dashed border-gray-300">
+                                    <p class="text-gray-500 text-lg">No properties found matching your criteria.</p>
+                                    <button 
+                                        onClick={() => setFilters({ type: 'all', search: '', minPrice: 0, maxPrice: 50000000 })}
+                                        class="mt-4 text-blue-600 font-medium hover:underline"
+                                    >
+                                        Clear Filters
+                                    </button>
+                                </div>
+                            )}
+                        </main>
+                    </div>
+
+                    {/* --- MOBILE BOTTOM NAV --- */}
+                    <div class="md:hidden fixed bottom-0 left-0 w-full bg-white border-t border-gray-200 flex justify-around py-3 z-40 text-xs text-gray-500 font-medium pb-safe">
+                        <div class="flex flex-col items-center gap-1 text-blue-600">
+                            <IconMap.home />
+                            <span>Home</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1">
+                            <IconMap.search />
+                            <span>Search</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                            <span>Saved</span>
+                        </div>
+                        <div class="flex flex-col items-center gap-1">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="10" r="3"/><path d="M7 20.662V19a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1.662"/></svg>
+                            <span>Profile</span>
+                        </div>
+                    </div>
+
+                    {/* --- DETAIL MODAL --- */}
+                    {selectedProp && (
+                        <PropertyModal property={selectedProp} onClose={() => setSelectedProp(null)} />
+                    )}
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
